@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>食光外卖 · 登录入口</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+<div class="pick-wrap">
+    <h1>食光外卖</h1>
+    <p class="lead">请选择要进入的一端。两端的令牌互相不通用，可同时登录。</p>
+
+    <div class="pick-grid">
+        <a class="pick-card" href="/admin-login.html">
+            <div class="ic">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 21h18M5 21V8l7-5 7 5v13"/>
+                    <path d="M10 21v-6h4v6"/>
+                </svg>
+            </div>
+            <h2>管理端 · 商户后台</h2>
+            <p>账号密码登录，BCrypt 校验；令牌用 admin 密钥签名，7 天有效。</p>
+        </a>
+
+        <a class="pick-card" href="/user-login.html">
+            <div class="ic">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="7" y="2" width="10" height="20" rx="2.5"/>
+                    <path d="M11 18.5h2"/>
+                </svg>
+            </div>
+            <h2>用户端 · 手机登录</h2>
+            <p>手机号 + 验证码，首次登录自动注册；令牌用 user 密钥签名。</p>
+        </a>
+    </div>
+</div>
+</body>
+</html>

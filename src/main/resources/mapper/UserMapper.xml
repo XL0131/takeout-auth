@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shiguang.takeout.mapper.UserMapper">
+
+    <!--
+      SQL Server 差异：user 是 T-SQL 的保留字（SELECT USER 返回当前登录名），
+      必须写成 [user]，否则报「关键字 'user' 附近有语法错误」。
+      MySQL 版这里用的是反引号 `user`。
+    -->
+    <select id="getByPhone" resultType="com.shiguang.takeout.entity.User">
+        select * from [user] where phone = #{phone}
+    </select>
+
+    <select id="getById" resultType="com.shiguang.takeout.entity.User">
+        select * from [user] where id = #{id}
+    </select>
+
+    <!-- SYSDATETIME() 替代 MySQL 的 now()，返回 datetime2 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into [user] (phone, name, avatar, create_time)
+        values (#{phone}, #{name}, #{avatar}, SYSDATETIME())
+    </insert>
+</mapper>

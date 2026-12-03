@@ -1,24 +1,28 @@
-# Compiled class file
-*.class
+# ---------- Maven 构建产物 ----------
+target/
+!.mvn/wrapper/maven-wrapper.jar
 
-# Log file
+# ---------- IntelliJ IDEA ----------
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# ---------- Eclipse / VS Code ----------
+.settings/
+.classpath
+.project
+.vscode/
+
+# ---------- 日志 ----------
 *.log
+logs/
 
-# BlueJ files
-*.ctxt
+# ---------- 操作系统 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
 
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
-*.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
-
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-replay_pid*
+# ---------- 本地环境配置（不提交，避免把数据库口令传到公开仓库）----------
+src/main/resources/application-local.yml

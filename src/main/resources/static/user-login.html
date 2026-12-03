@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>用户登录 · 食光外卖</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+<div class="user-wrap">
+    <div class="phone-card">
+        <div class="head">
+            <div class="badge">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4a3200" stroke-width="1.9"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 11h16a8 8 0 0 1-16 0Z"/>
+                    <path d="M9 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5"/>
+                </svg>
+            </div>
+            <h2>欢迎使用食光外卖</h2>
+            <p>未注册的手机号验证后将自动创建账号</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="field">
+                <label for="phone">手机号</label>
+                <div class="input-shell">
+                    <span class="icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round">
+                            <rect x="7" y="2.5" width="10" height="19" rx="2.5"/>
+                            <path d="M11 18.5h2"/>
+                        </svg>
+                    </span>
+                    <input id="phone" type="tel" inputmode="numeric" maxlength="11"
+                           placeholder="请输入 11 位手机号" autocomplete="tel">
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="code">验证码</label>
+                <div class="code-row">
+                    <div class="input-shell">
+                        <span class="icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round">
+                                <rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/>
+                                <path d="M7.5 12h3M13.5 12h3"/>
+                            </svg>
+                        </span>
+                        <input id="code" type="text" inputmode="numeric" maxlength="6"
+                               placeholder="请输入验证码" autocomplete="one-time-code">
+                    </div>
+                    <button type="button" class="btn-code" id="codeBtn">获取验证码</button>
+                </div>
+            </div>
+
+            <div class="agree">
+                登录即表示同意《用户服务协议》与《隐私政策》。本页为教学示例，
+                验证码固定为 <b>123456</b>，不会真的发短信。
+            </div>
+
+            <button type="submit" class="btn-primary" id="submitBtn">登录 / 注册</button>
+        </form>
+
+        <div class="switch-side">
+            商户管理员？<a href="/admin-login.html">进入管理端登录</a>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="/js/auth.js"></script>
+<script>
+    const phoneInput = document.getElementById('phone');
+    const codeInput = document.getElementById('code');
+    const codeBtn = document.getElementById('codeBtn');
+    const PHONE_RE = /^1[3-9]\d{9}$/;
+
+    warnIfStorageBlocked();
+    if (new URLSearchParams(location.search).get('expired') === '1') {
+        toast('登录已失效，请重新登录');
+    }
+
+    let countdown = 0;
+    let timer = null;
+
+    function startCountdown(seconds) {
+        countdown = seconds;
+        codeBtn.disabled = true;
+        codeBtn.textContent = countdown + ' 秒后重发';
+        timer = setInterval(() => {
+            countdown--;
+            if (countdown <= 0) {
+                clearInterval(timer);
+                codeBtn.disabled = false;
+                codeBtn.textContent = '获取验证码';
+            } else {
+                codeBtn.textContent = countdown + ' 秒后重发';
+            }
+        }, 1000);
+    }
+
+    codeBtn.addEventListener('click', async function () {
+        const phone = phoneInput.value.trim();
+        if (!PHONE_RE.test(phone)) {
+            toast('请输入正确的 11 位手机号');
+            phoneInput.focus();
+            return;
+        }
+
+        codeBtn.disabled = true;
+        codeBtn.textContent = '发送中…';
+        try {
+            const res = await api('/user/sendCode?phone=' + encodeURIComponent(phone), { method: 'POST' });
+            if (res.code === 1) {
+                // 演示环境后端会把验证码直接返回，这里顺手填进输入框
+                if (res.data && res.data.code) {
+                    codeInput.value = res.data.code;
+                }
+                toast(res.msg, 'success', 3600);
+                startCountdown(60);
+            } else {
+                toast(res.msg || '发送失败');
+                codeBtn.disabled = false;
+                codeBtn.textContent = '获取验证码';
+            }
+        } catch (err) {
+            toast(err.message);
+            codeBtn.disabled = false;
+            codeBtn.textContent = '获取验证码';
+        }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const phone = phoneInput.value.trim();
+        const code = codeInput.value.trim();
+        const btn = document.getElementById('submitBtn');
+
+        if (!PHONE_RE.test(phone)) {
+            toast('请输入正确的 11 位手机号');
+            return;
+        }
+        if (!code) {
+            toast('请输入验证码');
+            return;
+        }
+
+        setLoading(btn, true, '登录中…');
+        try {
+            const res = await api('/user/login', {
+                method: 'POST',
+                body: { phone, code }
+            });
+
+            if (res.code === 1) {
+                saveLogin('user', res.data.token, res.data);
+                toast(res.msg || '登录成功', 'success', 1400);
+                setTimeout(() => location.href = '/user-home.html', 600);
+            } else {
+                toast(res.msg || '登录失败');
+            }
+        } catch (err) {
+            toast(err.message);
+        } finally {
+            setLoading(btn, false);
+        }
+    });
+
+    // 只允许输入数字，避免手机号里混进空格或横线
+    [phoneInput, codeInput].forEach(el => {
+        el.addEventListener('input', () => {
+            el.value = el.value.replace(/\D/g, '');
+        });
+    });
+</script>
+</body>
+</html>

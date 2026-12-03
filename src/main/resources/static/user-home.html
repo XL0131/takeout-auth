@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>我的 · 食光外卖</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+<div class="home-wrap">
+    <div class="home-head">
+        <div class="who">
+            <div class="avatar" id="avatar">—</div>
+            <div>
+                <div class="n" id="name">加载中…</div>
+                <div class="r" id="phoneTop">正在校验令牌</div>
+            </div>
+        </div>
+        <button class="btn-ghost" id="logoutBtn">退出登录</button>
+    </div>
+
+    <div class="card">
+        <h3>账号信息</h3>
+        <dl class="kv">
+            <dt>昵称</dt><dd id="name2">—</dd>
+            <dt>手机号</dt><dd id="phone">—</dd>
+            <dt>用户 ID</dt><dd id="id">—</dd>
+            <dt>注册时间</dt><dd id="createTime">—</dd>
+        </dl>
+        <div class="hint">
+            数据来自 <code>GET /user/info</code>，必须带用户端令牌。
+            用管理端令牌请求这里会返回 401：两把密钥互相不认。
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>用户端令牌</h3>
+        <div class="token-box" id="tokenBox">—</div>
+        <div class="hint">
+            用户端令牌只签了 <code>id</code>，不带手机号和昵称 ——
+            尽量减少载荷里的个人信息。
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="/js/auth.js"></script>
+<script>
+    if (!getToken('user')) {
+        location.replace('/user-login.html');
+    }
+
+    async function loadInfo() {
+        const token = getToken('user');
+        try {
+            const res = await api('/user/info', { token });
+            if (res.code === 401) {
+                clearLogin('user');
+                location.replace('/user-login.html?expired=1');
+                return;
+            }
+            if (res.code !== 1) {
+                toast(res.msg || '获取用户信息失败');
+                return;
+            }
+
+            const u = res.data || {};
+            document.getElementById('avatar').textContent = (u.name || '食').charAt(0);
+            document.getElementById('name').textContent = u.name || '—';
+            document.getElementById('phoneTop').textContent = u.phone || '—';
+            document.getElementById('name2').textContent = u.name || '—';
+            document.getElementById('phone').textContent = u.phone || '—';
+            document.getElementById('id').textContent = u.id;
+            document.getElementById('createTime').textContent =
+                (u.createTime || '—').toString().replace('T', ' ');
+
+            document.getElementById('tokenBox').textContent =
+                token.length > 96 ? token.slice(0, 96) + ' …（共 ' + token.length + ' 字符）' : token;
+        } catch (err) {
+            toast(err.message);
+        }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', function () {
+        clearLogin('user');
+        location.replace('/user-login.html');
+    });
+
+    loadInfo();
+</script>
+</body>
+</html>

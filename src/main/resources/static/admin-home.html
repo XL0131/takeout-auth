@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>管理端首页 · 食光外卖</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+<div class="home-wrap">
+    <div class="home-head">
+        <div class="who">
+            <div class="avatar" id="avatar">—</div>
+            <div>
+                <div class="n" id="name">加载中…</div>
+                <div class="r" id="role">正在校验令牌</div>
+            </div>
+        </div>
+        <button class="btn-ghost" id="logoutBtn">退出登录</button>
+    </div>
+
+    <div class="card">
+        <h3>当前登录人</h3>
+        <dl class="kv">
+            <dt>账号</dt><dd id="username">—</dd>
+            <dt>姓名</dt><dd id="name2">—</dd>
+            <dt>角色</dt><dd id="role2">—</dd>
+            <dt>手机号</dt><dd id="phone">—</dd>
+            <dt>员工 ID</dt><dd id="id">—</dd>
+        </dl>
+        <div class="hint">
+            这份数据来自 <code>GET /admin/info</code>。这个接口不在排除名单里，
+            所以请求必须带上令牌，拦截器验签通过后才会把 <code>id</code> 写进 ThreadLocal 供 Service 读取。
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>当前令牌</h3>
+        <div class="token-box" id="tokenBox">—</div>
+        <div class="hint">
+            中间那段是 Base64 编码的载荷，粘到 jwt.io 可以直接看到明文，所以里面不能放密码等敏感信息。
+            把这段令牌拿到 <code>/user/info</code> 去请求会返回 401 —— 两端密钥不同，签名验不过。
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="/js/auth.js"></script>
+<script>
+    const ROLE_TEXT = { ADMIN: '超级管理员', EMPLOYEE: '普通员工' };
+
+    if (!getToken('admin')) {
+        location.replace('/admin-login.html');
+    }
+
+    async function loadInfo() {
+        const token = getToken('admin');
+        try {
+            const res = await api('/admin/info', { token });
+            if (res.code === 401) {
+                clearLogin('admin');
+                location.replace('/admin-login.html?expired=1');
+                return;
+            }
+            if (res.code !== 1) {
+                toast(res.msg || '获取登录人失败');
+                return;
+            }
+
+            const u = res.data;
+            const roleText = ROLE_TEXT[u.role] || u.role || '—';
+            document.getElementById('avatar').textContent = (u.name || '?').charAt(0);
+            document.getElementById('name').textContent = u.name || '—';
+            document.getElementById('role').textContent = u.username + ' · ' + roleText;
+            document.getElementById('username').textContent = u.username || '—';
+            document.getElementById('name2').textContent = u.name || '—';
+            document.getElementById('role2').textContent = roleText;
+            document.getElementById('phone').textContent = u.phone || '—';
+            document.getElementById('id').textContent = u.id;
+
+            document.getElementById('tokenBox').textContent =
+                token.length > 96 ? token.slice(0, 96) + ' …（共 ' + token.length + ' 字符）' : token;
+        } catch (err) {
+            toast(err.message);
+        }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async function () {
+        try {
+            await api('/admin/logout', { method: 'POST', token: getToken('admin') });
+        } catch (e) {
+            /* JWT 方案下退出不依赖服务端，失败也照常清理本地令牌 */
+        }
+        clearLogin('admin');
+        location.replace('/admin-login.html');
+    });
+
+    loadInfo();
+</script>
+</body>
+</html>
