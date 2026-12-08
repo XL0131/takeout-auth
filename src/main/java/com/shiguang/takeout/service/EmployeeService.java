@@ -42,17 +42,20 @@ public class EmployeeService {
         // ① 查账号。trim() 去掉用户误输入的首尾空格
         Employee employee = employeeMapper.getByUsername(dto.getUsername().trim());
         if (employee == null) {
-            throw new BusinessException("账号或密码错误");
+            // 401：凭证不对。注意文案和下面密码错的一模一样
+            throw new BusinessException(401, "账号或密码错误");
         }
 
         // ② 校验密码：不是解密比对，而是把明文再算一遍哈希，比较结果
         if (!passwordEncoder.matches(dto.getPassword(), employee.getPassword())) {
-            throw new BusinessException("账号或密码错误");
+            // 401：凭证不对
+            throw new BusinessException(401, "账号或密码错误");
         }
 
         // ③ 校验状态：密码对了，但账号可能已被管理员停用
         if (employee.getStatus() != null && employee.getStatus() == 0) {
-            throw new BusinessException("该账号已被禁用，请联系管理员");
+            // 403：身份没问题，但被禁止访问
+            throw new BusinessException(403, "该账号已被禁用，请联系管理员");
         }
 
         // ④ 签发令牌。用管理端密钥签名，用户端接口验不过

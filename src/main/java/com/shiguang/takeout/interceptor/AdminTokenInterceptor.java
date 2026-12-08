@@ -71,12 +71,11 @@ public class AdminTokenInterceptor implements HandlerInterceptor {
     /**
      * 写回未登录响应
      *
-     * 注意 HTTP 状态码故意设成 200：真正的状态放在响应体的 code 字段里。
-     * 这样前端 axios 不会走 error 分支，统一在响应拦截器里按 code 判断，
-     * 业务代码只需要处理一种响应格式。
+     * HTTP 状态码返回 401（Unauthorized），响应体里的 code 也是 401，两边一致。
+     * 前端只要看到 401 就清掉本地令牌、跳回登录页。
      */
     private void writeUnauthorized(HttpServletResponse response) throws Exception {
-        response.setStatus(200);
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.getWriter().write(objectMapper.writeValueAsString(Result.error(401, "登录已失效，请重新登录")));

@@ -60,7 +60,8 @@ public class UserTokenInterceptor implements HandlerInterceptor {
     }
 
     private void writeUnauthorized(HttpServletResponse response) throws Exception {
-        response.setStatus(200);
+        // HTTP 状态码与响应体 code 保持一致，都是 401
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.getWriter().write(objectMapper.writeValueAsString(Result.error(401, "登录已失效，请重新登录")));

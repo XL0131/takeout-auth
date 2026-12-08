@@ -58,7 +58,8 @@ public class UserAuthService {
     public UserLoginVO login(UserLoginDTO dto) {
         // ① 校验验证码
         if (!demoCode.equals(dto.getCode())) {
-            throw new BusinessException("验证码不正确");
+            // 401：凭证（验证码）不对
+            throw new BusinessException(401, "验证码不正确");
         }
 
         // ② 按手机号查人
