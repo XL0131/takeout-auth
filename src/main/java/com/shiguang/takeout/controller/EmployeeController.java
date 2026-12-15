@@ -9,7 +9,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * 管理端账号创建接口
@@ -60,5 +63,21 @@ public class EmployeeController {
             return Result.error("账号不存在");
         }
         return Result.success(employee);
+    }
+
+    /**
+     * 条件列表：name 模糊匹配、status 等值，两个参数都可不传
+     *
+     * 四种组合：
+     *   都不传        → 查全部
+     *   只传 name     → 按姓名模糊匹配
+     *   只传 status   → 按状态等值匹配
+     *   都传          → 两个条件同时生效
+     */
+    @GetMapping("/employees")
+    public Result<List<Employee>> list(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Integer status) {
+        return Result.success(employeeService.list(name, status));
     }
 }

@@ -49,4 +49,22 @@
         where username = #{username}
         <if test="excludeId != null">and id != #{excludeId}</if>
     </select>
+
+    <!--
+      条件列表：传了就筛，不传就全查。
+      <where> 会自动去掉第一个条件前面多余的 and；两个 <if> 都不成立时
+      就不拼 where 子句，所以不带任何参数时查的是全表。
+    -->
+    <select id="list" resultType="com.shiguang.takeout.entity.Employee">
+        select * from employee
+        <where>
+            <if test="name != null">
+                and name like concat('%', #{name}, '%')
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        order by id
+    </select>
 </mapper>
