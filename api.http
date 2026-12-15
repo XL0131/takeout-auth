@@ -180,3 +180,12 @@ token: {{userToken}}
 # 期望：HTTP 401，code=401
 GET {{host}}/user/info
 token: {{adminToken}}
+
+
+### 18. 按编号查账号（编号 = employee 表主键 id，演示账号 admin 的 id=1）
+# 期望：code=1，返回 admin 的信息，且响应里没有 password 字段
+GET {{host}}/admin/employee/1
+token: {{adminToken}}
+
+# curl:
+# curl -H "token: 这里换成登录返回的token" http://localhost:8090/admin/employee/1
