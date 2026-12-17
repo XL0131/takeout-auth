@@ -213,3 +213,12 @@ token: {{adminToken}}
 # 期望：code=1，两个条件同时生效
 GET {{host}}/admin/employees?name=管理员&status=1
 token: {{adminToken}}
+
+
+### 23. 列表 —— 按姓名「张三」查询（模糊匹配）
+# 期望：code=1，只返回姓名里含「张三」的账号
+GET {{host}}/admin/employees?name=张三
+token: {{adminToken}}
+
+# curl:
+# curl -H "token: 这里换成登录返回的token" "http://localhost:8090/admin/employees?name=张三"
