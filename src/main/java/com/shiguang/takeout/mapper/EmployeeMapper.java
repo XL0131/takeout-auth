@@ -36,4 +36,11 @@ public interface EmployeeMapper {
      * 都不传时不过滤，查全部。
      */
     List<Employee> list(@Param("name") String name, @Param("status") Integer status);
+
+    /**
+     * 批量启用：把所有传入 id 的账号 status 改成 1
+     * @param ids 去重的员工 id 列表，不能为空（SQL 里用 foreach 拼 in）
+     * @return 实际更新的行数
+     */
+    int batchEnable(@Param("ids") List<Long> ids);
 }

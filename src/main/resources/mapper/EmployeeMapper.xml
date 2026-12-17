@@ -67,4 +67,20 @@
         </where>
         order by id
     </select>
+
+    <!--
+      批量启用：一条 update 搞定多条记录，避免循环里逐条 update（N 次往返数据库）。
+      foreach 把 ids 拼成 in (?, ?, ...)：
+        collection="ids" → 对应 @Param("ids") 传入的列表
+        item="id"        → 循环变量，用 #{id} 取值（预编译占位，防 SQL 注入）
+      status = 1 与 login() 的语义保持一致：1=启用，0=停用。
+    -->
+    <update id="batchEnable">
+        update employee
+        set status = 1, update_time = SYSDATETIME()
+        where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
 </mapper>

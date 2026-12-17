@@ -1,10 +1,12 @@
 package com.shiguang.takeout.controller;
 
 import com.shiguang.takeout.common.Result;
+import com.shiguang.takeout.dto.BatchEnableDTO;
 import com.shiguang.takeout.entity.Employee;
 import com.shiguang.takeout.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -79,5 +81,23 @@ public class EmployeeController {
             @RequestParam(required = false) String name,
             @RequestParam(required = false) Integer status) {
         return Result.success(employeeService.list(name, status));
+    }
+
+    /**
+     * 批量启用：一次把多条账号改成「启用」状态
+     *
+     * PATCH 语义：对一组资源做局部更新（只改 status），所以不用 POST。
+     * 请求体示例：
+     * {
+     *   "ids": [18, 19]
+     * }
+     *
+     * 场景：后台勾选多条被停用的账号，一键恢复它们的登录权限。
+     * 返回 data 是实际更新的条数，方便前端提示「已启用 N 个账号」。
+     */
+    @PatchMapping("/employees/batch-enable")
+    public Result<Integer> batchEnable(@RequestBody BatchEnableDTO dto) {
+        int count = employeeService.batchEnable(dto.getIds());
+        return Result.success("操作成功", count);
     }
 }

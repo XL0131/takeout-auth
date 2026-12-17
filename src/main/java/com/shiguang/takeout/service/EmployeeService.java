@@ -116,6 +116,29 @@ public class EmployeeService {
     }
 
     /**
+     * 批量启用：把所有传入 id 的账号 status 改成 1（启用）
+     *
+     * 关键点：
+     *   1. 空列表直接拒绝 —— 避免误操作「不加 where 的批量更新」把全表改掉
+     *   2. 去重 —— 前端可能重复勾选，去重后更新条数更准确
+     *   3. status 用常量语义：本项目 1=启用、0=停用（和 login() 里的校验一致）
+     *
+     * @return 实际更新的行数
+     */
+    public int batchEnable(List<Long> ids) {
+        // ① 参数校验：ids 不能为空
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException("请选择要启用的账号");
+        }
+
+        // ② 去重，保持顺序（LinkedHashSet）
+        List<Long> distinctIds = new java.util.ArrayList<>(new java.util.LinkedHashSet<>(ids));
+
+        // ③ 交给 Mapper 用 foreach 拼 in (...) 一次性更新
+        return employeeMapper.batchEnable(distinctIds);
+    }
+
+    /**
      * 修改密码
      *
      * 必须先验原密码，否则令牌被盗后攻击者可以直接改密占号。

@@ -222,3 +222,23 @@ token: {{adminToken}}
 
 # curl:
 # curl -H "token: 这里换成登录返回的token" "http://localhost:8090/admin/employees?name=张三"
+
+
+### 24. 批量启用 —— 把多条账号改成启用状态
+# 期望：code=1，msg=操作成功，data=实际更新条数（如 2）
+PATCH {{host}}/admin/employees/batch-enable
+token: {{adminToken}}
+Content-Type: application/json
+
+{
+  "ids": [18, 19]
+}
+
+### 25. 验证批量启用结果 —— 按 id 查账号 18
+# 期望：code=1，返回账号 18，status=1（已启用）
+GET {{host}}/admin/employee/18
+token: {{adminToken}}
+
+# curl:
+# curl -X PATCH -H "token: 这里换成登录返回的token" -H "Content-Type: application/json" \
+#   -d '{"ids":[18,19]}' "http://localhost:8090/admin/employees/batch-enable"
